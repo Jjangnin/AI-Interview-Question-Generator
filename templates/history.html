@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>내 면접 기록 - AI 면접 질문</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+
+    <div class="top-nav">
+        <div><strong>AI 면접 질문 생성기</strong></div>
+        <div>
+            <span class="nav-user">{{ current_user.nickname }} 님</span>
+            <a href="{{ url_for('index') }}" class="nav-link">질문 생성</a>
+            <a href="{{ url_for('weak_history') }}" class="nav-link">오답노트</a>
+            <a href="{{ url_for('dashboard') }}" class="nav-link">대시보드</a>
+            <a href="{{ url_for('logout') }}" class="nav-link">로그아웃</a>
+        </div>
+    </div>
+
+    <h1>내 면접 기록</h1>
+    <p class="subtitle">지금까지 연습한 질문과 답변, 점수, 피드백을 확인할 수 있습니다.</p>
+
+    {% if records %}
+        <div class="result-card">
+            <ol>
+                {% for r in records %}
+                    <li>
+                        <p class="question-text">
+                            <strong>Q.</strong> {{ r.question }}
+                        </p>
+
+                        <p><strong>점수</strong> 🏅 {{ r.score }}/100</p>
+
+                        <p><strong>내 답변</strong></p>
+                        <div class="answer-view">
+                            {{ r.answer | replace('\n', '<br>') | safe }}
+                        </div>
+
+                        <p><strong>AI 피드백</strong></p>
+                        <div class="feedback-box">
+                            {{ r.feedback | replace('\n', '<br>') | safe }}
+                        </div>
+
+                        <p class="record-date">
+                            연습 날짜: {{ r.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </p>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    {% else %}
+        <p>아직 저장된 기록이 없습니다. 질문을 생성하고 연습해 보세요!</p>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="btn">⬅ 질문 생성하러 가기</a>
+</div>
+</body>
+</html>

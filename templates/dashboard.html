@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>대시보드 - 점수 분석</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+
+    <div class="top-nav">
+        <div><strong>AI 면접 질문 생성기</strong></div>
+        <div>
+            <span class="nav-user">{{ current_user.nickname }} 님</span>
+            <a href="{{ url_for('index') }}" class="nav-link">질문 생성</a>
+            <a href="{{ url_for('history') }}" class="nav-link">기록보기</a>
+            <a href="{{ url_for('dashboard') }}" class="nav-link">대시보드</a>
+            <a href="{{ url_for('logout') }}" class="nav-link">로그아웃</a>
+        </div>
+    </div>
+
+    <h1>면접 연습 대시보드</h1>
+    <p class="subtitle">
+        최근 연습 기록을 바탕으로 점수 변화, 카테고리별 평균 점수, 답변 길이와 점수 관계를 시각화합니다.
+    </p>
+
+    {% if scores|length == 0 %}
+        <p>아직 분석할 점수 데이터가 없습니다. 먼저 질문을 생성하고 연습해 주세요!</p>
+    {% else %}
+
+        <div class="result-card">
+            <h2>1. 날짜별 점수 추이</h2>
+            <p class="subtitle">시간이 지날수록 점수가 어떻게 변하는지 확인해 보세요.</p>
+            <div style="max-width: 700px; margin: 0 auto;">
+                <canvas id="scoreTimelineChart"></canvas>
+            </div>
+        </div>
+
+        <div class="result-card">
+            <h2>2. 카테고리별 평균 점수</h2>
+            <p class="subtitle">기술 / 성격 / 상황형 등 어떤 유형에서 강점/약점이 있는지 볼 수 있습니다.</p>
+            {% if cat_labels|length > 0 %}
+                <div style="max-width: 700px; margin: 0 auto;">
+                    <canvas id="categoryAvgChart"></canvas>
+                </div>
+            {% else %}
+                <p>아직 카테고리 정보를 분석할 수 있는 데이터가 부족합니다.</p>
+            {% endif %}
+        </div>
+
+        <div class="result-card">
+            <h2>3. 답변 길이 vs 점수</h2>
+            <p class="subtitle">
+                답변이 너무 짧거나 너무 길지는 않은지, 길이가 점수에 어떤 영향을 주는지 확인해 보세요.
+            </p>
+            {% if lengths|length > 0 %}
+                <div style="max-width: 700px; margin: 0 auto;">
+                    <canvas id="lengthScoreScatter"></canvas>
+                </div>
+            {% else %}
+                <p>아직 분석 가능한 답변 데이터가 부족합니다.</p>
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="btn">⬅ 질문 생성하러 가기</a>
+</div>
+
+{% if scores|length > 0 %}
+<script>
+    const timelineLabels = {{ labels | tojson }};
+    const timelineScores = {{ scores | tojson }};
+
+    const ctxTimeline = document.getElementById('scoreTimelineChart').getContext('2d');
+    new Chart(ctxTimeline, {
+        type: 'line',
+        data: {
+            labels: timelineLabels,
+            datasets: [{
+                label: '점수',
+                data: timelineScores,
+                tension: 0.2,
+                borderWidth: 2,
+                pointRadius: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+
+    const catLabels = {{ cat_labels | tojson }};
+    const catAvgs = {{ cat_avgs | tojson }};
+
+    if (catLabels.length > 0) {
+        const ctxCat = document.getElementById('categoryAvgChart').getContext('2d');
+        new Chart(ctxCat, {
+            type: 'bar',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    label: '평균 점수',
+                    data: catAvgs,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    const lengths = {{ lengths | tojson }};
+    const lengthScores = {{ length_scores | tojson }};
+
+    if (lengths.length > 0) {
+        const scatterData = lengths.map((len, idx) => ({
+            x: len,
+            y: lengthScores[idx]
+        }));
+
+        const ctxScatter = document.getElementById('lengthScoreScatter').getContext('2d');
+        new Chart(ctxScatter, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: '답변 길이 vs 점수',
+                    data: scatterData,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: '답변 길이 (문자 수)'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: '점수'
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endif %}
+</body>
+</html>

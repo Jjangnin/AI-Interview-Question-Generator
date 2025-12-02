@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>AI 면접 질문 생성기</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+
+    <div class="top-nav">
+        <div>
+            <strong>AI 면접 질문 생성기</strong>
+        </div>
+        <div>
+            {% if current_user.is_authenticated %}
+                <span class="nav-user">{{ current_user.nickname }} 님</span>
+                <a href="{{ url_for('history') }}" class="nav-link">기록보기</a>
+                <a href="{{ url_for('weak_history') }}" class="nav-link">오답노트</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-link">대시보드</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">로그아웃</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-link">로그인</a>
+                <a href="{{ url_for('signup') }}" class="nav-link">회원가입</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h1>AI 면접 질문 생성기</h1>
+    <p class="subtitle">분야와 난이도, 개수를 선택하면 랜덤으로 면접 질문을 생성해 줍니다.</p>
+
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="flash-box">
+                {% for category, msg in messages %}
+                    <div class="flash-item {{ category }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" class="form-card">
+        <div class="form-group">
+            <label for="category">면접 질문 분야</label>
+            <select name="category" id="category">
+                <option value="전체"  {% if selected_category == "전체" %}selected{% endif %}>전체</option>
+                <option value="성격"  {% if selected_category == "성격" %}selected{% endif %}>성격</option>
+                <option value="기술"  {% if selected_category == "기술" %}selected{% endif %}>기술</option>
+                <option value="상황"  {% if selected_category == "상황" %}selected{% endif %}>상황</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="level">난이도</label>
+            <select name="level" id="level">
+                <option value="1" {% if selected_level == "1" %}selected{% endif %}>쉬움 (1)</option>
+                <option value="2" {% if selected_level == "2" %}selected{% endif %}>보통 (2)</option>
+                <option value="3" {% if selected_level == "3" %}selected{% endif %}>어려움 (3)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="count">질문 개수</label>
+            <input type="number" id="count" name="count" min="1"
+                   value="{{ selected_count }}">
+        </div>
+
+        <button type="submit" class="btn">질문 생성하기</button>
+    </form>
+
+    {% if error_message %}
+        <div class="alert">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    {% if questions %}
+        <div class="result-card">
+            <h2>생성된 질문 & 답변 연습</h2>
+
+            <form method="post" action="{{ url_for('feedback') }}">
+                <input type="hidden" name="total" value="{{ questions|length }}">
+
+                <ol>
+                    {% for q in questions %}
+                        <li>
+                            <div class="question-meta">
+                                <span class="badge">{{ q.category }}</span>
+                                <span class="level">난이도 {{ q.level }}</span>
+                            </div>
+                            <p class="question-text">{{ q.text }}</p>
+
+                            <input type="hidden" name="question_{{ loop.index0 }}" value="{{ q.text }}">
+
+                            <textarea
+                                name="answer_{{ loop.index0 }}"
+                                rows="4"
+                                class="answer-box"
+                                placeholder="여기에 답변을 작성해 보세요. 상황 → 행동 → 결과 → 느낀 점 순으로 쓰면 좋아요."></textarea>
+                        </li>
+                    {% endfor %}
+                </ol>
+
+                <button type="submit" class="btn">✏️ AI 피드백 받기</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>

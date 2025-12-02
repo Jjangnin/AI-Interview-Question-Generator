@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>로그인 - AI 면접 질문</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+
+    <div class="top-nav">
+        <div><strong>AI 면접 질문 생성기</strong></div>
+        <div>
+            <a href="{{ url_for('signup') }}" class="nav-link">회원가입</a>
+        </div>
+    </div>
+
+    <h1>로그인</h1>
+    <p class="subtitle">계정으로 로그인 후 면접 연습을 시작해 보세요.</p>
+
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="flash-box">
+                {% for category, msg in messages %}
+                    <div class="flash-item {{ category }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" class="form-vertical">
+        <div class="form-group">
+            <label for="email">이메일</label>
+            <input type="email" name="email" id="email" required />
+        </div>
+
+        <div class="form-group">
+            <label for="password">비밀번호</label>
+            <input type="password" name="password" id="password" required />
+        </div>
+
+        <button type="submit" class="btn">로그인</button>
+    </form>
+</div>
+</body>
+</html>

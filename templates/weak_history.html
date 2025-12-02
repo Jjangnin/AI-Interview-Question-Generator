@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>오답노트 - AI 면접 질문</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+
+    <div class="top-nav">
+        <div><strong>AI 면접 질문 생성기</strong></div>
+        <div>
+            <span class="nav-user">{{ current_user.nickname }} 님</span>
+            <a href="{{ url_for('index') }}" class="nav-link">질문 생성</a>
+            <a href="{{ url_for('history') }}" class="nav-link">기록보기</a>
+            <a href="{{ url_for('weak_history') }}" class="nav-link">오답노트</a>
+            <a href="{{ url_for('dashboard') }}" class="nav-link">대시보드</a>
+            <a href="{{ url_for('logout') }}" class="nav-link">로그아웃</a>
+        </div>
+    </div>
+
+    <h1>오답노트</h1>
+    <p class="subtitle">
+        점수 {{ threshold }}점 이하였던 답변들을 모아, 같은 질문에 대한
+        <strong>첫 답변 vs 최신 답변</strong>을 비교해 볼 수 있습니다.
+    </p>
+
+    {% if not items %}
+        <p>아직 오답노트에 들어갈 기록이 없습니다. 먼저 연습을 진행해 보세요!</p>
+    {% else %}
+        <div class="result-card">
+            <ol>
+                {% for item in items %}
+                    {% set first = item.first %}
+                    {% set latest = item.latest %}
+                    <li style="margin-bottom: 16px;">
+
+                        <p class="question-text">
+                            <strong>Q.</strong> {{ item.question }}
+                            <span class="record-date" style="font-size: 0.85rem; color: #666;">
+                                (총 시도: {{ item.count }}회)
+                            </span>
+                        </p>
+
+                        <div class="weak-grid">
+                            <div class="weak-col">
+                                <p><strong>첫 답변 ({{ first.created_at.strftime('%Y-%m-%d %H:%M') }})</strong></p>
+                                <p class="record-date">점수: {{ first.score }}/100</p>
+                                <div class="answer-view">
+                                    {{ first.answer | replace('\n', '<br>') | safe }}
+                                </div>
+                                <p><strong>당시 AI 피드백</strong></p>
+                                <div class="feedback-box">
+                                    {{ first.feedback | replace('\n', '<br>') | safe }}
+                                </div>
+                            </div>
+
+                            <div class="weak-col">
+                                <p><strong>최신 답변 ({{ latest.created_at.strftime('%Y-%m-%d %H:%M') }})</strong></p>
+                                <p class="record-date">점수: {{ latest.score }}/100</p>
+                                <div class="answer-view">
+                                    {{ latest.answer | replace('\n', '<br>') | safe }}
+                                </div>
+                                <p><strong>최신 AI 피드백</strong></p>
+                                <div class="feedback-box">
+                                    {{ latest.feedback | replace('\n', '<br>') | safe }}
+                                </div>
+                            </div>
+                        </div>
+
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="btn">⬅ 질문 생성하러 가기</a>
+</div>
+</body>
+</html>
